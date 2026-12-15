@@ -53,7 +53,7 @@ object Defaults {
             tip = "Trocken tupfen, im Airfryer zwischendurch schütteln."),
         Food("pute", "gefluegel", "Putenbrust / -schnitzel", 20, calc(P, G, O, T, A, temps = mapOf(A to 190)), durch, rest = 120, minSide = 90, safe = true, heat = "Mittlere Hitze"),
         // Hack
-        Food("frikadelle", "hack", "Frikadellen", 20, calc(P, O, A, temps = mapOf(A to 190)), durch, rest = 0, minSide = 180, safe = true,
+        Food("frikadelle", "hack", "Frikadellen", 20, calc(P, G, O, A, temps = mapOf(A to 190)), durch, rest = 0, minSide = 180, safe = true,
             heat = "Mittlere Hitze", tip = "Hackfleisch immer durchgaren (mindestens 70 °C im Kern)."),
         Food("burger", "hack", "Burger-Patty (Rind)", 15, calc(P, G, A), listOf(Doneness("Medium", 60), Doneness("Durch", 70)), 1, rest = 60, minSide = 90,
             heat = "Hohe Hitze", tip = "Mulde in die Mitte drücken, dann bleibt das Patty flach. Für Kinder, Schwangere und Ältere durchgaren."),

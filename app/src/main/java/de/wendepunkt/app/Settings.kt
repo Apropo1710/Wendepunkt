@@ -49,8 +49,6 @@ fun SettingsScreen(app: AppState) {
     val ctx = LocalContext.current
     var syncOn by remember { mutableStateOf(Sync.enabled(ctx)) }
     var url by remember { mutableStateOf(Sync.url(ctx)) }
-    var user by remember { mutableStateOf(Store.getString(ctx, "iobroker_user")) }
-    var pass by remember { mutableStateOf(Store.getString(ctx, "iobroker_pass")) }
     var confirmReset by remember { mutableStateOf(false) }
     var startTemp by remember { mutableStateOf(app.catalog.startTemp.toString()) }
     var limit by remember { mutableStateOf(app.catalog.thickLimit.toString()) }
@@ -79,13 +77,11 @@ fun SettingsScreen(app: AppState) {
                     Text("Lebensmittel, Zeiten und der laufende Timer werden über den ioBroker-WebSocket-Adapter (ws.0) geteilt, Datenpunkte unter ${Sync.ROOT}.",
                         fontSize = 12.sp, color = Mute)
                     Field("ioBroker-Adresse (z. B. 192.168.178.54:8084)", url) { url = it }
-                    Field("Benutzer (optional)", user) { user = it }
-                    Field("Passwort (optional)", pass, password = true) { pass = it }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(Sync.status, fontSize = 12.sp, color = if (Sync.connected) Gold else Mute, modifier = Modifier.weight(1f))
                         SmallBtn("Speichern & verbinden", primary = true) {
                             val n = Sync.normalize(url); url = n
-                            Store.putString(ctx, "iobroker_url", n); Store.putString(ctx, "iobroker_user", user.trim()); Store.putString(ctx, "iobroker_pass", pass)
+                            Store.putString(ctx, "iobroker_url", n)
                             syncOn = true; Store.putBool(ctx, "sync_on", true); app.startSync()
                         }
                     }

@@ -59,7 +59,7 @@ object Sync {
         val url = url(c)
         if (!url.startsWith("ws://") && !url.startsWith("wss://")) { status = "Keine ioBroker-Adresse hinterlegt"; return }
         status = "Verbinde mit $url …"
-        val s = IoBrokerSocket(url, username = Store.getString(c, "iobroker_user"), password = Store.getString(c, "iobroker_pass"))
+        val s = IoBrokerSocket(url)
         socket = s
         s.on("connect") { main.post { onConnected() } }
         s.on("disconnect") { main.post { connected = false; status = "Verbindung getrennt, versuche erneut …" } }

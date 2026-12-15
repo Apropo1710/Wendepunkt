@@ -1,5 +1,9 @@
 # Wendepunkt – Änderungen
 
+## 1.0.1
+- ioBroker-Sync: Felder Benutzer und Passwort entfernt (nicht benötigt).
+- Frikadellen: Grill in der Grundliste ergänzt.
+
 ## 1.0.0 (15.12.2026)
 - Erste Version als native Android-App.
 - Dicke mit dem Handy messen, Kalibrierung per Bankkarte.
