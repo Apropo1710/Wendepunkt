@@ -1,7 +1,16 @@
 <!-- AUTO-PRODUCTION-STATUS:START -->
 ## Automatisch gepflegter Produktionsstatus
 
-- Noch kein Release-Build.
+- Quellcommit des APK-Builds: b64f419f0b2b30b37837cf82e5a05ff1d5b5497a
+- App-Version / versionCode: **1.0.0 / 1**
+- Build-Zeit: 2026-12-15 01:36:20 UTC
+- APK-Dateiname: **Wendepunkt.apk**
+- APK-Signaturprüfung: erfolgreich (apksigner verify --print-certs)
+- Build-Artefakt: kein Actions-Artefakt; APK wird im GitHub-Release latest veröffentlicht
+- APK-SHA-256: a792053a900d5755036533ecce33aa534811719c717a1dd4b35b33f174bad3c5
+- GitHub-Release: Veröffentlichung wird in diesem Workflow nach dem Statuscommit abgeschlossen.
+- Smartphone-Test: **nicht durch CI geprüft**; nur separat bestätigte Nutzerberichte gelten als Gerätetest.
+- Updater: aus KlimaPilot übernommen; Installer-Code wird durch diese Dokumentationspflege nicht verändert.
 
 <!-- AUTO-PRODUCTION-STATUS:END -->
 
@@ -9,7 +18,7 @@
 
 ## Aktueller Produktionsstand
 
-Version 1.0.0: Debug-Build in CI grün, Release-Secrets eingerichtet (15.12.2026). Gerätetest: noch keiner.
+Die verbindlichen aktuellen Build-, Signatur-, Artefakt- und Release-Daten stehen im automatisch gepflegten Produktionsstatus am Dokumentanfang. Ältere Einzelstände werden nicht als aktueller Produktionsstand fortgeführt.
 
 ## Verbindliche Regeln
 
@@ -31,7 +40,7 @@ Version 1.0.0: Debug-Build in CI grün, Release-Secrets eingerichtet (15.12.2026
 
 ## Build und Veröffentlichung
 
-Siehe automatisch gepflegter Block oben.
+Die verbindlichen aktuellen Build-, Signatur-, Artefakt- und Release-Daten stehen im automatisch gepflegten Produktionsstatus am Dokumentanfang. Ältere Einzelstände werden nicht als aktueller Produktionsstand fortgeführt.
 
 ## Nächste Schritte
 
