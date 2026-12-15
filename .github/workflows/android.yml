@@ -163,7 +163,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          gh release view latest >/dev/null
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Wendepunkt – neueste APK" --notes "Wendepunkt-Version: $VERSION_NAME"
           gh release edit latest --title "Wendepunkt – neueste APK" --notes "Wendepunkt-Version: $VERSION_NAME
           Automatisch gebaut und signiert. Quellstand: $GITHUB_SHA."
           gh release upload latest app/build/outputs/apk/release/Wendepunkt.apk --clobber
