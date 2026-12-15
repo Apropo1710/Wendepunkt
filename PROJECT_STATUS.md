@@ -9,7 +9,7 @@
 
 ## Aktueller Produktionsstand
 
-Version 1.0.0 in Arbeit. Gerätetest: noch keiner.
+Version 1.0.0: Debug-Build in CI grün, Release-Secrets eingerichtet (15.12.2026). Gerätetest: noch keiner.
 
 ## Verbindliche Regeln
 
