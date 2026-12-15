@@ -1,0 +1,6 @@
+* What went wrong:
+A problem occurred configuring root project 'Wendepunkt'.
+> Could not resolve all artifacts for configuration ':classpath'.
+   > Could not resolve org.jetbrains.kotlin:kotlin-reflect:1.9.23.
+--
+BUILD FAILED in 3m 2s
