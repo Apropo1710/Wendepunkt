@@ -68,6 +68,7 @@ fun WendepunktTheme(content: @Composable () -> Unit) {
     )
 }
 
+@Composable
 internal fun blueSwitchColors() = SwitchDefaults.colors(
     checkedThumbColor = Color.White, checkedTrackColor = Ember,
     uncheckedThumbColor = Mute, uncheckedTrackColor = Surface2, uncheckedBorderColor = Line

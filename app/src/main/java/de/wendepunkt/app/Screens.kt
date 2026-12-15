@@ -69,6 +69,7 @@ fun TimerScreen(app: AppState) {
         lastIndex = t.index
     }
     val phase = t.phases[t.index]
+    val next = t.phases.getOrNull(t.index + 1)
     val left = t.leftMs(now)
     val flash = now < flashUntil || done
     val bg = if (flash) Ember2 else Bg
@@ -99,7 +100,6 @@ fun TimerScreen(app: AppState) {
                             .background(when { i < t.index || done -> Color.White; i == t.index -> Gold; else -> Color.White.copy(alpha = 0.25f) }))
                     }
                 }
-                val next = t.phases.getOrNull(t.index + 1)
                 if (next != null && !done) Text("Danach: ${next.label} · ${fmt(next.sec)}", fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 12.dp))
             }
         }
