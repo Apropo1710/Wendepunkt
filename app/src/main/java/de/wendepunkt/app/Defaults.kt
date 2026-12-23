@@ -13,6 +13,13 @@ object Defaults {
     private fun fixed(vararg e: Triple<Method, Double, Int>, flip: Boolean = true) =
         e.associate { (m, min, t) -> m to MethodCfg(temp = t, fixedMin = min, flip = flip && m != Method.POT && m != Method.OVEN) }
 
+    /** Ninja-Programm für TK-Pommes: zweimal Air Fry mit Schütteln dazwischen, dann Max Crisp. */
+    val pommesAirfryer = MethodCfg(
+        temp = 200, fixedMin = 17.0,
+        stages = listOf(Stage("Air Fry", 6.0, 200), Stage("Air Fry", 6.0, 200), Stage("Max Crisp", 5.0, 0)),
+        tip = "Korb höchstens halb voll. Bei jedem Signal kräftig schütteln."
+    )
+
     private val beef = listOf(Doneness("Rare", 50), Doneness("Medium rare", 54), Doneness("Medium", 57), Doneness("Well done", 65))
     private val durch = listOf(Doneness("Durch", 72))
 
@@ -86,8 +93,7 @@ object Defaults {
         Food("jakobsmuscheln", "meer", "Jakobsmuscheln", 20, calc(P), listOf(Doneness("Glasig", 48), Doneness("Durch", 55)), fish = true, minSide = 75, heat = "Sehr hohe Hitze, wenig Öl"),
         Food("calamari", "meer", "Tintenfischringe, paniert (TK)", 0, fixed(Triple(A, 9.0, 200), Triple(O, 15.0, 220)), listOf(Doneness("Knusprig", 70)), safe = true),
         // Beilagen & Snacks
-        Food("pommes", "beilage", "Pommes (TK)", 0, fixed(Triple(A, 17.0, 200), Triple(O, 22.0, 220)), listOf(Doneness("Goldbraun", 0)),
-            tip = "Im Airfryer bei jedem Signal schütteln, Korb höchstens halb voll."),
+        Food("pommes", "beilage", "Pommes (TK)", 0, fixed(Triple(O, 22.0, 220)) + (A to pommesAirfryer), listOf(Doneness("Goldbraun", 0))),
         Food("wedges", "beilage", "Kartoffelspalten", 0, fixed(Triple(A, 20.0, 200), Triple(O, 28.0, 220)), listOf(Doneness("Goldbraun", 0)), tip = "Frische Spalten vorher mit 1 EL Öl mischen."),
         Food("kroketten", "beilage", "Kroketten (TK)", 0, fixed(Triple(A, 12.0, 190), Triple(O, 20.0, 220)), listOf(Doneness("Goldbraun", 0))),
         Food("nuggets", "beilage", "Chicken Nuggets (TK)", 0, fixed(Triple(A, 10.0, 200), Triple(O, 16.0, 220)), listOf(Doneness("Knusprig", 75)), safe = true),

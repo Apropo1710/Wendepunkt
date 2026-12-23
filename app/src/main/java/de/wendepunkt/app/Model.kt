@@ -39,8 +39,18 @@ data class Doneness(val name: String, val core: Int)
  * [corr] Korrektur der berechneten Zeit in Prozent (100 = unverändert).
  * [temp] Gerätetemperatur (Ofen/Airfryer) bzw. Wassertemperatur (Topf); 0 = Standard.
  * [fixedMin] > 0: feste Garzeit in Minuten statt Berechnung aus der Dicke.
+ * [stages]: mehrere feste Stufen hintereinander, zwischen den Stufen gibt es ein Signal.
  */
-data class MethodCfg(val corr: Int = 100, val temp: Int = 0, val fixedMin: Double = 0.0, val flip: Boolean = true)
+data class MethodCfg(
+    val corr: Int = 100, val temp: Int = 0, val fixedMin: Double = 0.0, val flip: Boolean = true,
+    val tip: String = "",                       // Tipp nur für diese Garart
+    val stages: List<Stage> = emptyList()       // mehrstufiges festes Programm (ersetzt fixedMin)
+) {
+    val isFixed: Boolean get() = fixedMin > 0 || stages.isNotEmpty()
+}
+
+/** Eine Stufe eines festen Programms, z. B. „Air Fry“ 6 Min. bei 200 °C. [temp] 0 = keine Angabe (z. B. Max Crisp). */
+data class Stage(val label: String, val min: Double, val temp: Int = 0)
 
 data class Food(
     val id: String,
@@ -120,8 +130,24 @@ object Cook {
 
     private fun r5(s: Double) = max(5, ((s / 5.0).roundToInt()) * 5)
 
+    /** Ergänzt hinter der Hitze-Angabe die Herdstufe (Herd mit 9 Stufen), z. B. „Mittlere Hitze (Stufe 6 von 9)“. */
+    fun withStove(heat: String): String {
+        if (heat.contains("Stufe", ignoreCase = true)) return heat
+        val head = heat.substringBefore(",").trim().lowercase()
+        val level = when {
+            head.startsWith("sehr hohe") -> 9
+            head.startsWith("mittlere bis hohe") -> 7
+            head.startsWith("hohe") -> 8
+            head.startsWith("mittlere") -> 6
+            head.startsWith("niedrige") || head.startsWith("sanfte") -> 3
+            else -> return heat
+        }
+        val cut = heat.indexOf(',').let { if (it < 0) heat.length else it }
+        return heat.substring(0, cut) + " (Stufe $level von 9)" + heat.substring(cut)
+    }
+
     fun heatText(f: Food, m: Method, t: Int): String = when (m) {
-        Method.PAN -> f.heat.ifBlank { "Mittlere bis hohe Hitze" }
+        Method.PAN -> withStove(f.heat.ifBlank { "Mittlere bis hohe Hitze" })
         Method.GRILL -> if (f.bone > 1.1 || f.cat == "fisch" && f.thick >= 35) "Indirekte Hitze, ca. 200 °C, Deckel zu" else "Direkte Hitze, ca. 220–250 °C"
         Method.OVEN -> "$t °C Umluft, mittlere Schiene, vorgeheizt"
         Method.POT -> "Wasser bei ca. $t °C, nur leise simmern lassen"
@@ -134,11 +160,24 @@ object Cook {
         val carry = if (f.safe) 0 else if (f.rest >= 180) (if (mm >= 20) 3 else 2) else if (f.rest >= 60) 1 else 0
         val pull = dn.core - carry
         val t = deviceTemp(f, m)
-        val heat = heatText(f, m, t)
+        val heat = if (cfg.stages.isNotEmpty()) cfg.stages.joinToString(" → ") { it.label + if (it.temp > 0) " ${it.temp} °C" else "" } else heatText(f, m, t)
         val phases = mutableListOf<Phase>()
         val plan = effectivePlan(f, m, mm, wanted, cat.thickLimit)
 
-        if (cfg.fixedMin > 0) {
+        if (cfg.stages.isNotEmpty()) {
+            val n = cfg.stages.size
+            cfg.stages.forEachIndexed { i, s ->
+                val device = if (m == Method.AIRFRYER) "Ninja „${s.label}“" else s.label
+                val sub = device + (if (s.temp > 0) " ${s.temp} °C" else "") + (if (i == 0 && m == Method.AIRFRYER) ", ca. 3 Min. vorheizen" else "")
+                val next = cfg.stages.getOrNull(i + 1)
+                val alarm = when {
+                    next == null -> "Fertig!"
+                    m == Method.AIRFRYER -> "Korb schütteln! Weiter mit „${next.label}“"
+                    else -> "Weiter mit „${next.label}“"
+                }
+                phases += Phase(if (n > 1) "${s.label} ${i + 1}/$n" else s.label, sub, r5(s.min * 60 * cfg.corr / 100.0), alarm = alarm)
+            }
+        } else if (cfg.fixedMin > 0) {
             val total = r5(cfg.fixedMin * 60 * cfg.corr / 100.0)
             if (cfg.flip) {
                 phases += Phase("Erste Hälfte", heat, total / 2, alarm = "Jetzt wenden oder schütteln!")
@@ -207,7 +246,8 @@ object CatalogJson {
 
     private fun food(f: Food) = JSONObject()
         .put("id", f.id).put("cat", f.cat).put("name", f.name).put("thick", f.thick)
-        .put("methods", JSONObject().apply { f.methods.forEach { (m, c) -> put(m.key, JSONObject().put("corr", c.corr).put("temp", c.temp).put("fixedMin", c.fixedMin).put("flip", c.flip)) } })
+        .put("methods", JSONObject().apply { f.methods.forEach { (m, c) -> put(m.key, JSONObject().put("corr", c.corr).put("temp", c.temp).put("fixedMin", c.fixedMin).put("flip", c.flip).put("tip", c.tip)
+            .put("stages", JSONArray().apply { c.stages.forEach { put(JSONObject().put("l", it.label).put("m", it.min).put("t", it.temp)) } })) } })
         .put("done", JSONArray().apply { f.done.forEach { put(JSONObject().put("name", it.name).put("core", it.core)) } })
         .put("defDone", f.defDone).put("rest", f.rest).put("fish", f.fish).put("bone", f.bone).put("skin", f.skin)
         .put("minSide", f.minSide).put("turns", f.turns).put("safe", f.safe).put("heat", f.heat).put("tip", f.tip)
@@ -223,7 +263,11 @@ object CatalogJson {
             val ms = mutableMapOf<Method, MethodCfg>()
             val mo = x.optJSONObject("methods") ?: JSONObject()
             Method.entries.forEach { m ->
-                mo.optJSONObject(m.key)?.let { c -> ms[m] = MethodCfg(c.optInt("corr", 100), c.optInt("temp", 0), c.optDouble("fixedMin", 0.0), c.optBoolean("flip", true)) }
+                mo.optJSONObject(m.key)?.let { c -> 
+                    val sa = c.optJSONArray("stages") ?: JSONArray()
+                    val st = (0 until sa.length()).map { k -> sa.getJSONObject(k) }.map { Stage(it.optString("l"), it.optDouble("m", 0.0), it.optInt("t", 0)) }.filter { it.min > 0 }
+                    ms[m] = MethodCfg(c.optInt("corr", 100), c.optInt("temp", 0), c.optDouble("fixedMin", 0.0), c.optBoolean("flip", true), c.optString("tip"), st)
+                }
             }
             val dl = mutableListOf<Doneness>()
             val da = x.optJSONArray("done") ?: JSONArray()

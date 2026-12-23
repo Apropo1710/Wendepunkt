@@ -60,7 +60,7 @@ class AppState(private val c: Context) {
     }
 
     fun food(): Food = catalog.foods.firstOrNull { it.id == foodId } ?: catalog.foods.first()
-    fun isFixed(): Boolean = (food().methods[method]?.fixedMin ?: 0.0) > 0
+    fun isFixed(): Boolean = food().methods[method]?.isFixed == true
 
     fun selectFood(f: Food) {
         foodId = f.id; catId = f.cat

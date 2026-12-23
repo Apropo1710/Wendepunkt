@@ -47,7 +47,7 @@ fun EditorScreen(app: AppState) {
                             Row(Modifier.fillMaxWidth().clickable { app.screen = "food:${f.id}" }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(f.name, fontSize = 15.sp, color = Ink)
-                                    Text(f.methods.keys.joinToString(" · ") { it.label } + if (f.methods.values.any { it.fixedMin > 0 }) " · feste Zeit" else "", fontSize = 12.sp, color = Mute)
+                                    Text(f.methods.keys.joinToString(" · ") { it.label } + if (f.methods.values.any { it.isFixed }) " · feste Zeit" else "", fontSize = 12.sp, color = Mute)
                                 }
                                 Text("›", fontSize = 20.sp, color = Mute)
                             }
@@ -89,13 +89,21 @@ fun EditorScreen(app: AppState) {
     }
 }
 
-private class MethodDraft(on: Boolean, corr: String, temp: String, fixed: String, flip: Boolean) {
+private class MethodDraft(on: Boolean, corr: String, temp: String, fixed: String, flip: Boolean, tip: String, stages: String) {
     var on by mutableStateOf(on); var corr by mutableStateOf(corr); var temp by mutableStateOf(temp)
     var fixed by mutableStateOf(fixed); var flip by mutableStateOf(flip)
+    var tip by mutableStateOf(tip); var stages by mutableStateOf(stages)
 }
 
 private class DoneDraft(name: String, core: String) {
     var name by mutableStateOf(name); var core by mutableStateOf(core)
+}
+
+/** Zeilen der Form „Name; Minuten; °C“ (°C optional) in Stufen umwandeln; ungültige Zeilen werden übersprungen. */
+private fun parseStages(text: String): List<Stage> = text.lines().mapNotNull { line ->
+    val p = line.split(';').map { it.trim() }
+    val min = p.getOrNull(1)?.replace(',', '.')?.toDoubleOrNull()
+    if (p[0].isBlank() || min == null || min <= 0) null else Stage(p[0], min, p.getOrNull(2)?.toIntOrNull() ?: 0)
 }
 
 private fun num(d: Double) = if (d == d.toLong().toDouble()) d.toLong().toString() else d.toString()
@@ -123,7 +131,7 @@ fun FoodEditorScreen(app: AppState, key: String) {
     val methods = remember(key) {
         Method.entries.associateWith { m ->
             val c = base.methods[m]
-            MethodDraft(c != null, (c?.corr ?: 100).toString(), (c?.temp ?: 0).let { if (it == 0) "" else it.toString() }, c?.fixedMin?.takeIf { it > 0 }?.let { num(it) } ?: "", c?.flip ?: true)
+            MethodDraft(c != null, (c?.corr ?: 100).toString(), (c?.temp ?: 0).let { if (it == 0) "" else it.toString() }, c?.fixedMin?.takeIf { it > 0 }?.let { num(it) } ?: "", c?.flip ?: true, c?.tip ?: "", c?.stages?.joinToString("\n") { "${it.label}; ${num(it.min)}; ${if (it.temp > 0) it.temp.toString() else ""}".trimEnd(' ', ';') } ?: "")
         }
     }
     val dones = remember(key) { mutableStateListOf<DoneDraft>().apply { base.done.forEach { add(DoneDraft(it.name, it.core.toString())) } } }
@@ -136,7 +144,9 @@ fun FoodEditorScreen(app: AppState, key: String) {
         done = dones.filter { it.name.isNotBlank() }.map { Doneness(it.name.trim(), it.core.toIntOrNull() ?: 0) }.ifEmpty { listOf(Doneness("Durch", 72)) },
         defDone = defDone.coerceIn(0, (dones.size - 1).coerceAtLeast(0)),
         methods = methods.filter { it.value.on }.mapValues { (_, d) ->
-            MethodCfg(d.corr.toIntOrNull()?.coerceIn(20, 400) ?: 100, d.temp.toIntOrNull() ?: 0, d.fixed.replace(',', '.').toDoubleOrNull() ?: 0.0, d.flip)
+            val st = parseStages(d.stages)
+            MethodCfg(d.corr.toIntOrNull()?.coerceIn(20, 400) ?: 100, d.temp.toIntOrNull() ?: 0,
+                if (st.isNotEmpty()) st.sumOf { it.min } else d.fixed.replace(',', '.').toDoubleOrNull() ?: 0.0, d.flip, d.tip.trim(), st)
         }.ifEmpty { mapOf(Method.PAN to MethodCfg()) }
     )
 
@@ -145,7 +155,7 @@ fun FoodEditorScreen(app: AppState, key: String) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding()) {
             Section("Allgemein") {
                 Panel {
-                    Field("Name", name) { name = it }
+                    Field("Name", name, multiline = true) { name = it }
                     Text("Kategorie", fontSize = 12.sp, color = Mute)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         app.catalog.cats.forEach { c -> Pill("${c.icon} ${c.name}", c.id == cat) { cat = c.id } }
@@ -154,9 +164,9 @@ fun FoodEditorScreen(app: AppState, key: String) {
                         Field("Standarddicke mm", thick, Modifier.weight(1f), number = true) { thick = it }
                         Field("Ruhezeit Min.", rest, Modifier.weight(1f), number = true) { rest = it }
                     }
-                    Field("Hitze-Hinweis Pfanne", heat) { heat = it }
-                    Field("Tipp", tip) { tip = it }
-                    Field("Mindestzeit pro Seite in Sekunden (Bräunung)", minSide, number = true) { minSide = it }
+                    Field("Hitze-Hinweis Pfanne (z. B. Mittlere Hitze)", heat, multiline = true) { heat = it }
+                    Field("Tipp (für alle Gararten)", tip, multiline = true) { tip = it }
+                    Field("Mindestzeit pro Seite (Sek., Bräunung)", minSide, number = true) { minSide = it }
                     Toggle("Fisch / Meeresfrüchte (gart schneller)", fish) { fish = it }
                     Toggle("Hautseite zuerst und länger", skin) { skin = it }
                     Toggle("Vierteldrehungen statt Wenden (Wurst)", quarter) { quarter = it }
@@ -195,7 +205,9 @@ fun FoodEditorScreen(app: AppState, key: String) {
                                     if (m == Method.OVEN || m == Method.AIRFRYER || m == Method.POT) Field("°C", d.temp, Modifier.weight(0.8f), number = true) { d.temp = it }
                                     Field("Feste Min.", d.fixed, Modifier.weight(1f), number = true) { d.fixed = it }
                                 }
-                                if (d.fixed.isNotBlank()) Toggle("Nach der Hälfte wenden/schütteln", d.flip) { d.flip = it }
+                                if (d.stages.isBlank() && d.fixed.isNotBlank()) Toggle("Nach der Hälfte wenden/schütteln", d.flip) { d.flip = it }
+                                Field("Stufen, je Zeile: Name; Minuten; °C (ersetzt feste Zeit)", d.stages, multiline = true) { d.stages = it }
+                                Field("Tipp nur für ${m.label}", d.tip, multiline = true) { d.tip = it }
                                 val preview = runCatching {
                                     val f = build()
                                     if (m in f.methods) Cook.calc(app.catalog, f, m, f.thick.coerceAtLeast(5), f.defDone, FlipPlan.AUTO) else null

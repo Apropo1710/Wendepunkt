@@ -10,7 +10,18 @@ object Store {
 
     fun loadCatalog(c: Context): Catalog {
         val raw = p(c).getString("catalog", null) ?: return Defaults.catalog()
-        return runCatching { CatalogJson.fromJson(JSONObject(raw)) }.getOrNull()?.takeIf { it.cats.isNotEmpty() } ?: Defaults.catalog()
+        return runCatching { CatalogJson.fromJson(JSONObject(raw)) }.getOrNull()?.takeIf { it.cats.isNotEmpty() }?.let { migrate(it) } ?: Defaults.catalog()
+    }
+
+    /** 1.0.2: Pommes im Airfryer als dreistufiges Programm, sofern der Eintrag noch unverändert die alte Vorgabe ist. */
+    private fun migrate(cat: Catalog): Catalog {
+        val old = cat.foods.firstOrNull { it.id == "pommes" } ?: return cat
+        val af = old.methods[Method.AIRFRYER] ?: return cat
+        if (af.stages.isNotEmpty() || af.fixedMin != 17.0 || af.temp != 200 || af.corr != 100) return cat
+        val oldTip = "Im Airfryer bei jedem Signal schütteln, Korb höchstens halb voll."
+        if (old.tip != oldTip && old.tip.isNotBlank()) return cat
+        val fixed = old.copy(tip = "", methods = old.methods + (Method.AIRFRYER to Defaults.pommesAirfryer))
+        return cat.copy(foods = cat.foods.map { if (it.id == "pommes") fixed else it })
     }
 
     fun saveCatalog(c: Context, cat: Catalog) {

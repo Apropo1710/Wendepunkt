@@ -173,9 +173,13 @@ fun HomeScreen(app: AppState) {
             val canPlan = !app.isFixed() && (app.method == Method.PAN || app.method == Method.GRILL) && food.turns <= 2
             if (canPlan) {
                 Section("Wenden") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FlipPlan.entries.forEach { p ->
-                            Pill(p.label, p == app.plan, modifier = Modifier.weight(1f)) { app.plan = p }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlipPlan.entries.chunked(2).forEach { pair ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                pair.forEach { p ->
+                                    Pill(p.label, p == app.plan, modifier = Modifier.weight(1f)) { app.plan = p }
+                                }
+                            }
                         }
                     }
                     if (app.plan == FlipPlan.AUTO && app.thick >= cat.thickLimit) {
@@ -213,8 +217,18 @@ private fun ResultCard(app: AppState) {
         Row { Fact("Hitze", r.heat, Modifier.weight(1f)); Fact("Kern", if (r.target <= 0) "–" else if (r.pull < r.target) "Raus bei ${r.pull} °C, nach Ruhen ${r.target} °C" else "${r.target} °C", Modifier.weight(1f)) }
         VSpace(8)
         Row { Fact("Gesamt", fmtLong(r.total), Modifier.weight(1f)); Fact("Ruhen", rest?.let { fmtLong(it.sec) } ?: "nicht nötig", Modifier.weight(1f)) }
-        if (food.tip.isNotBlank()) { VSpace(10); Text(food.tip, fontSize = 13.sp, color = Color.White.copy(alpha = 0.92f)) }
-        if (app.method == Method.AIRFRYER) { VSpace(6); Text("Beim Signal wenden oder schütteln. Mehrere Stücke mit Abstand legen.", fontSize = 13.sp, color = Color.White.copy(alpha = 0.92f)) }
+        val tips = listOfNotNull(food.tip.takeIf { it.isNotBlank() }, food.methods[app.method]?.tip?.takeIf { it.isNotBlank() })
+        tips.forEachIndexed { i, t -> VSpace(if (i == 0) 10 else 6); Text(t, fontSize = 13.sp, color = Color.White.copy(alpha = 0.92f)) }
+        if (app.method == Method.AIRFRYER) {
+            // Hinweis passend zu den tatsächlichen Signalen: eines zwischen je zwei Garphasen.
+            val signals = cook.size - 1
+            val hint = when {
+                signals <= 0 -> "Mehrere Stücke mit Abstand legen."
+                signals == 1 -> "Zur Hälfte gibt es ein Signal: dann wenden oder schütteln. Mehrere Stücke mit Abstand legen."
+                else -> "Bei jedem Signal wenden oder schütteln. Mehrere Stücke mit Abstand legen."
+            }
+            VSpace(6); Text(hint, fontSize = 13.sp, color = Color.White.copy(alpha = 0.92f))
+        }
         VSpace(14)
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B0F0C)).clickable { app.startTimer() }.padding(vertical = 13.dp),
