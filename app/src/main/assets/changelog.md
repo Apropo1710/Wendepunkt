@@ -1,5 +1,10 @@
 # Wendepunkt – Änderungen
 
+## 1.0.3
+- Timer: Nach jeder Seite oder Stufe hält er an und meldet sich. Erst nach dem Wenden mit „Start“ läuft die nächste Seite. Nur das Ruhen beginnt von selbst.
+- Herdstufen angepasst: Mittlere Hitze = Stufe 7 von 9 (vorher 6), mittlere bis hohe und hohe Hitze = 8, sehr hohe = 9.
+- Putenschnitzel in der Pfanne: dünne Stücke (um 10 mm) bekommen mindestens 2:00 Min. pro Seite statt 1:30. Ab etwa 13 mm steigt die Zeit wie bisher, bei 20 mm bleibt es bei 3:45.
+
 ## 1.0.2
 - Hitze-Angabe der Pfanne zeigt jetzt die Herdstufe (Herd mit 9 Stufen), z. B. „Mittlere Hitze (Stufe 6 von 9)“.
 - Wenden: Die vier Knöpfe stehen in zwei Reihen, „Automatisch“ ist nicht mehr abgeschnitten.

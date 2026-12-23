@@ -136,9 +136,9 @@ object Cook {
         val head = heat.substringBefore(",").trim().lowercase()
         val level = when {
             head.startsWith("sehr hohe") -> 9
-            head.startsWith("mittlere bis hohe") -> 7
+            head.startsWith("mittlere bis hohe") -> 8
             head.startsWith("hohe") -> 8
-            head.startsWith("mittlere") -> 6
+            head.startsWith("mittlere") -> 7
             head.startsWith("niedrige") || head.startsWith("sanfte") -> 3
             else -> return heat
         }
