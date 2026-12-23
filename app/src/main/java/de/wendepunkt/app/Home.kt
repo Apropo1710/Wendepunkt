@@ -173,9 +173,13 @@ fun HomeScreen(app: AppState) {
             val canPlan = !app.isFixed() && (app.method == Method.PAN || app.method == Method.GRILL) && food.turns <= 2
             if (canPlan) {
                 Section("Wenden") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FlipPlan.entries.forEach { p ->
-                            Pill(p.label, p == app.plan, modifier = Modifier.weight(1f)) { app.plan = p }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlipPlan.entries.chunked(2).forEach { pair ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                pair.forEach { p ->
+                                    Pill(p.label, p == app.plan, modifier = Modifier.weight(1f)) { app.plan = p }
+                                }
+                            }
                         }
                     }
                     if (app.plan == FlipPlan.AUTO && app.thick >= cat.thickLimit) {

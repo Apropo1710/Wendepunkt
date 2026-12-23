@@ -1,5 +1,9 @@
 # Wendepunkt – Änderungen
 
+## 1.0.2
+- Hitze-Angabe der Pfanne zeigt jetzt die Herdstufe (Herd mit 9 Stufen), z. B. „Mittlere Hitze (Stufe 6 von 9)“.
+- Wenden: Die vier Knöpfe stehen in zwei Reihen, „Automatisch“ ist nicht mehr abgeschnitten.
+
 ## 1.0.1
 - ioBroker-Sync: Felder Benutzer und Passwort entfernt (nicht benötigt).
 - Frikadellen: Grill in der Grundliste ergänzt.

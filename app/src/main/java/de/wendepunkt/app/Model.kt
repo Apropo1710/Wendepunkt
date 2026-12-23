@@ -120,8 +120,24 @@ object Cook {
 
     private fun r5(s: Double) = max(5, ((s / 5.0).roundToInt()) * 5)
 
+    /** Ergänzt hinter der Hitze-Angabe die Herdstufe (Herd mit 9 Stufen), z. B. „Mittlere Hitze (Stufe 6 von 9)“. */
+    fun withStove(heat: String): String {
+        if (heat.contains("Stufe", ignoreCase = true)) return heat
+        val head = heat.substringBefore(",").trim().lowercase()
+        val level = when {
+            head.startsWith("sehr hohe") -> 9
+            head.startsWith("mittlere bis hohe") -> 7
+            head.startsWith("hohe") -> 8
+            head.startsWith("mittlere") -> 6
+            head.startsWith("niedrige") || head.startsWith("sanfte") -> 3
+            else -> return heat
+        }
+        val cut = heat.indexOf(',').let { if (it < 0) heat.length else it }
+        return heat.substring(0, cut) + " (Stufe $level von 9)" + heat.substring(cut)
+    }
+
     fun heatText(f: Food, m: Method, t: Int): String = when (m) {
-        Method.PAN -> f.heat.ifBlank { "Mittlere bis hohe Hitze" }
+        Method.PAN -> withStove(f.heat.ifBlank { "Mittlere bis hohe Hitze" })
         Method.GRILL -> if (f.bone > 1.1 || f.cat == "fisch" && f.thick >= 35) "Indirekte Hitze, ca. 200 °C, Deckel zu" else "Direkte Hitze, ca. 220–250 °C"
         Method.OVEN -> "$t °C Umluft, mittlere Schiene, vorgeheizt"
         Method.POT -> "Wasser bei ca. $t °C, nur leise simmern lassen"
