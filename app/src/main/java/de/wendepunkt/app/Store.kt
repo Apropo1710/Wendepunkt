@@ -24,11 +24,11 @@ object Store {
         return cat.copy(foods = cat.foods.map { if (it.id == "pommes") fixed else it })
     }
 
-    /** 1.0.3: Putenschnitzel in der Pfanne braucht Stufe 7 und 2:00 Min. pro Seite (Test von Andreas), sofern noch unverändert. */
+    /** 1.0.3: Putenschnitzel (dünn, 10 mm) braucht mindestens 2:00 Min. pro Seite (Test von Andreas), sofern noch unverändert. */
     private fun migratePute(cat: Catalog): Catalog {
         val p = cat.foods.firstOrNull { it.id == "pute" } ?: return cat
-        if (p.minSide != 90 || p.heat != "Mittlere Hitze") return cat
-        return cat.copy(foods = cat.foods.map { if (it.id == "pute") it.copy(minSide = 120, heat = "Mittlere Hitze (Stufe 7 von 9)") else it })
+        if (p.minSide != 90) return cat
+        return cat.copy(foods = cat.foods.map { if (it.id == "pute") it.copy(minSide = 120) else it })
     }
 
     fun saveCatalog(c: Context, cat: Catalog) {
