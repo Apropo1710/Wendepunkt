@@ -1,14 +1,14 @@
 <!-- AUTO-PRODUCTION-STATUS:START -->
 ## Automatisch gepflegter Produktionsstatus
 
-- Quellcommit des APK-Builds: 09e1ad6173ad58cc165475c0b3221daff1929ab0
-- App-Version / versionCode: **1.0.1 / 2**
-- Build-Zeit: 2026-12-15 02:30:35 UTC
+- Quellcommit des APK-Builds: ac3241d6d25a51e77d36f1542504a8848725556b
+- App-Version / versionCode: **1.0.2 / 3**
+- Build-Zeit: 2026-12-23 15:55:21 UTC
 - APK-Dateiname: **Wendepunkt.apk**
 - APK-Signaturprüfung: erfolgreich (apksigner verify --print-certs)
 - Build-Artefakt: kein Actions-Artefakt; APK wird im GitHub-Release latest veröffentlicht
-- APK-SHA-256: f831bdee7196f957b6109f7ab54ca1e66680a32bca8abd40b57249720b0fb80b
-- GitHub-Release: **erfolgreich veröffentlicht**; Asset Wendepunkt.apk wurde aktualisiert.
+- APK-SHA-256: 056607f96a4b1b2b43f69f653beb485a40cb75767c3ea0094c670fd8346b1438
+- GitHub-Release: Veröffentlichung wird in diesem Workflow nach dem Statuscommit abgeschlossen.
 - Smartphone-Test: **nicht durch CI geprüft**; nur separat bestätigte Nutzerberichte gelten als Gerätetest.
 - Updater: aus KlimaPilot übernommen; Installer-Code wird durch diese Dokumentationspflege nicht verändert.
 
