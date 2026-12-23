@@ -10,7 +10,7 @@ object Store {
 
     fun loadCatalog(c: Context): Catalog {
         val raw = p(c).getString("catalog", null) ?: return Defaults.catalog()
-        return runCatching { CatalogJson.fromJson(JSONObject(raw)) }.getOrNull()?.takeIf { it.cats.isNotEmpty() }?.let { migrate(it) } ?: Defaults.catalog()
+        return runCatching { CatalogJson.fromJson(JSONObject(raw)) }.getOrNull()?.takeIf { it.cats.isNotEmpty() }?.let { migratePute(migrate(it)) } ?: Defaults.catalog()
     }
 
     /** 1.0.2: Pommes im Airfryer als dreistufiges Programm, sofern der Eintrag noch unverändert die alte Vorgabe ist. */
@@ -22,6 +22,13 @@ object Store {
         if (old.tip != oldTip && old.tip.isNotBlank()) return cat
         val fixed = old.copy(tip = "", methods = old.methods + (Method.AIRFRYER to Defaults.pommesAirfryer))
         return cat.copy(foods = cat.foods.map { if (it.id == "pommes") fixed else it })
+    }
+
+    /** 1.0.3: Putenschnitzel in der Pfanne braucht Stufe 7 und 2:00 Min. pro Seite (Test von Andreas), sofern noch unverändert. */
+    private fun migratePute(cat: Catalog): Catalog {
+        val p = cat.foods.firstOrNull { it.id == "pute" } ?: return cat
+        if (p.minSide != 90 || p.heat != "Mittlere Hitze") return cat
+        return cat.copy(foods = cat.foods.map { if (it.id == "pute") it.copy(minSide = 120, heat = "Mittlere Hitze (Stufe 7 von 9)") else it })
     }
 
     fun saveCatalog(c: Context, cat: Catalog) {

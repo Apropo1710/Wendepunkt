@@ -28,28 +28,33 @@ data class TimerState(
     val paused: Boolean = false,
     val remaining: Long = 0L,
     val active: Boolean = true,
+    val waiting: Boolean = false,   // Abschnitt ist zu Ende, nächster wartet auf „Start“ (nach dem Wenden)
     val updatedAt: Long = System.currentTimeMillis()
 ) {
-    /** Rechnet abgelaufene Abschnitte weiter. */
+    /**
+     * Rechnet abgelaufene Abschnitte weiter. Nach einem Garabschnitt hält der Timer an und wartet auf „Start“,
+     * denn die App kann nicht wissen, wann gewendet ist. Nur das Ruhen beginnt von selbst.
+     */
     fun normalized(now: Long): TimerState {
         if (!active || paused) return this
-        var i = index; var end = phaseEnd
-        while (now >= end && i < phases.size - 1) { i++; end += phases[i].sec * 1000L }
-        return if (i == index) this else copy(index = i, phaseEnd = end)
+        if (now < phaseEnd || index >= phases.size - 1) return this
+        val next = phases[index + 1]
+        return if (next.rest) copy(index = index + 1, phaseEnd = phaseEnd + next.sec * 1000L).normalized(now)
+        else copy(index = index + 1, paused = true, waiting = true, remaining = next.sec * 1000L)
     }
 
     fun finished(now: Long) = active && !paused && index == phases.size - 1 && now >= phaseEnd
     fun leftMs(now: Long) = if (paused) remaining else (phaseEnd - now).coerceAtLeast(0)
 
     fun toJson(): JSONObject = JSONObject().put("title", title).put("index", index).put("phaseEnd", phaseEnd)
-        .put("paused", paused).put("remaining", remaining).put("active", active).put("updatedAt", updatedAt)
+        .put("paused", paused).put("remaining", remaining).put("active", active).put("waiting", waiting).put("updatedAt", updatedAt)
         .put("phases", JSONArray().apply { phases.forEach { put(JSONObject().put("l", it.label).put("s", it.sub).put("sec", it.sec).put("rest", it.rest).put("a", it.alarm)) } })
 
     companion object {
         fun fromJson(o: JSONObject): TimerState? = runCatching {
             val pa = o.getJSONArray("phases")
             val ph = (0 until pa.length()).map { val p = pa.getJSONObject(it); Phase(p.optString("l"), p.optString("s"), p.optInt("sec"), p.optBoolean("rest"), p.optString("a")) }
-            TimerState(o.optString("title"), ph, o.optInt("index"), o.optLong("phaseEnd"), o.optBoolean("paused"), o.optLong("remaining"), o.optBoolean("active"), o.optLong("updatedAt"))
+            TimerState(o.optString("title"), ph, o.optInt("index"), o.optLong("phaseEnd"), o.optBoolean("paused"), o.optLong("remaining"), o.optBoolean("active"), o.optBoolean("waiting"), o.optLong("updatedAt"))
         }.getOrNull()
     }
 }
@@ -99,6 +104,8 @@ object Alarms {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
             }
             if (n >= MAX) break
+            // Nach einem Garabschnitt wartet der Timer auf „Start“; nur das Ruhen schließt sich direkt an.
+            if (next == null || !next.rest) break
         }
     }
 

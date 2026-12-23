@@ -82,7 +82,7 @@ fun TimerScreen(app: AppState) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(if (done) "Fertig!" else phase.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
-                Text(if (done) "Guten Appetit." else phase.sub, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+                Text(if (done) "Guten Appetit." else if (t.waiting) (t.phases[t.index - 1].alarm.ifBlank { "Weiter!" } + " Dann Start drücken.") else phase.sub, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
                 Box(Modifier.padding(vertical = 24.dp).size(270.dp), contentAlignment = Alignment.Center) {
                     val frac = if (phase.sec > 0) (left / 1000f / phase.sec).coerceIn(0f, 1f) else 0f
                     Canvas(Modifier.fillMaxSize()) {
@@ -106,10 +106,15 @@ fun TimerScreen(app: AppState) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SmallBtn("Beenden", Modifier.weight(1f)) { app.setTimer(null); app.screen = "home" }
             if (!done) {
+                if (t.waiting) SmallBtn("Start", Modifier.weight(2f), primary = true) {
+                    val n = System.currentTimeMillis()
+                    val cur = t.normalized(n)
+                    app.setTimer(cur.copy(paused = false, waiting = false, phaseEnd = n + cur.remaining, updatedAt = n))
+                } else {
                 SmallBtn(if (t.paused) "Weiter" else "Pause", Modifier.weight(1f)) {
                     val n = System.currentTimeMillis()
                     val cur = t.normalized(n)
-                    app.setTimer(if (cur.paused) cur.copy(paused = false, phaseEnd = n + cur.remaining, updatedAt = n)
+                    app.setTimer(if (cur.paused) cur.copy(paused = false, waiting = false, phaseEnd = n + cur.remaining, updatedAt = n)
                     else cur.copy(paused = true, remaining = cur.leftMs(n), updatedAt = n))
                 }
                 SmallBtn("+30 s", Modifier.weight(1f)) {
@@ -124,8 +129,9 @@ fun TimerScreen(app: AppState) {
                     if (cur.index >= cur.phases.size - 1) { app.setTimer(null); app.screen = "home" }
                     else {
                         val i = cur.index + 1
-                        app.setTimer(cur.copy(index = i, phaseEnd = n + cur.phases[i].sec * 1000L, paused = false, updatedAt = n))
+                        app.setTimer(cur.copy(index = i, phaseEnd = n + cur.phases[i].sec * 1000L, paused = false, waiting = false, updatedAt = n))
                     }
+                }
                 }
             }
         }

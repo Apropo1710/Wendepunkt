@@ -58,7 +58,7 @@ object Defaults {
             tip = "Am Grill indirekt bei geschlossenem Deckel garen."),
         Food("fluegel", "gefluegel", "Hähnchenflügel", 0, fixed(Triple(A, 22.0, 200), Triple(O, 35.0, 200), Triple(G, 20.0, 0)), listOf(Doneness("Durch & knusprig", 80)), safe = true,
             tip = "Trocken tupfen, im Airfryer zwischendurch schütteln."),
-        Food("pute", "gefluegel", "Putenbrust / -schnitzel", 20, calc(P, G, O, T, A, temps = mapOf(A to 190)), durch, rest = 120, minSide = 90, safe = true, heat = "Mittlere Hitze"),
+        Food("pute", "gefluegel", "Putenbrust / -schnitzel", 20, calc(P, G, O, T, A, temps = mapOf(A to 190)), durch, rest = 120, minSide = 120, safe = true, heat = "Mittlere Hitze (Stufe 7 von 9)"),
         // Hack
         Food("frikadelle", "hack", "Frikadellen", 20, calc(P, G, O, A, temps = mapOf(A to 190)), durch, rest = 0, minSide = 180, safe = true,
             heat = "Mittlere Hitze", tip = "Hackfleisch immer durchgaren (mindestens 70 °C im Kern)."),
