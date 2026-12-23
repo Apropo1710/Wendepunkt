@@ -247,7 +247,7 @@ object CatalogJson {
     private fun food(f: Food) = JSONObject()
         .put("id", f.id).put("cat", f.cat).put("name", f.name).put("thick", f.thick)
         .put("methods", JSONObject().apply { f.methods.forEach { (m, c) -> put(m.key, JSONObject().put("corr", c.corr).put("temp", c.temp).put("fixedMin", c.fixedMin).put("flip", c.flip).put("tip", c.tip)
-            .put("stages", JSONArray().apply { c.stages.forEach { put(JSONObject().put("l", it.label).put("m", it.min).put("t", it.temp)) } }))) } })
+            .put("stages", JSONArray().apply { c.stages.forEach { put(JSONObject().put("l", it.label).put("m", it.min).put("t", it.temp)) } })) } })
         .put("done", JSONArray().apply { f.done.forEach { put(JSONObject().put("name", it.name).put("core", it.core)) } })
         .put("defDone", f.defDone).put("rest", f.rest).put("fish", f.fish).put("bone", f.bone).put("skin", f.skin)
         .put("minSide", f.minSide).put("turns", f.turns).put("safe", f.safe).put("heat", f.heat).put("tip", f.tip)
