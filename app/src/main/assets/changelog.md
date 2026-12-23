@@ -3,6 +3,11 @@
 ## 1.0.2
 - Hitze-Angabe der Pfanne zeigt jetzt die Herdstufe (Herd mit 9 Stufen), z. B. „Mittlere Hitze (Stufe 6 von 9)“.
 - Wenden: Die vier Knöpfe stehen in zwei Reihen, „Automatisch“ ist nicht mehr abgeschnitten.
+- Tipps gibt es jetzt je Garart: Der Schüttel-Tipp für Pommes erscheint nur noch im Airfryer, nicht mehr im Ofen.
+- Der Airfryer-Hinweis passt zu den tatsächlichen Signalen (eines zur Hälfte bzw. eines pro Stufe).
+- Airfryer-Pommes als Programm mit drei Stufen: 2 × 6 Min. Air Fry bei 200 °C, dann 5 Min. Max Crisp, mit Schüttel-Signal dazwischen. Bestehende, unveränderte Pommes werden automatisch umgestellt.
+- Editor: mehrstufige feste Programme (eine Zeile pro Stufe) und ein Tipp je Garart.
+- Editor: Name, Hitze-Hinweis und Tipp brechen mehrzeilig um statt abgeschnitten zu werden.
 
 ## 1.0.1
 - ioBroker-Sync: Felder Benutzer und Passwort entfernt (nicht benötigt).

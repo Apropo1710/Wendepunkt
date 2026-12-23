@@ -145,9 +145,9 @@ fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun Field(label: String, value: String, modifier: Modifier = Modifier, number: Boolean = false, password: Boolean = false, onChange: (String) -> Unit) {
+fun Field(label: String, value: String, modifier: Modifier = Modifier, number: Boolean = false, password: Boolean = false, multiline: Boolean = false, onChange: (String) -> Unit) {
     OutlinedTextField(
-        value = value, onValueChange = onChange, label = { Text(label, fontSize = 12.sp) }, singleLine = true,
+        value = value, onValueChange = onChange, label = { Text(label, fontSize = 12.sp) }, singleLine = !multiline, maxLines = if (multiline) 6 else 1,
         modifier = modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Decimal else if (password) KeyboardType.Password else KeyboardType.Text),
         visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
