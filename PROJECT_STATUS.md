@@ -45,5 +45,10 @@ Die verbindlichen aktuellen Build-, Signatur-, Artefakt- und Release-Daten stehe
 
 ## Nächste Schritte
 
-- Gerätetest der ioBroker-Anmeldung mit eingeschalteter Authentifizierung in `ws.0` (1.0.4).
+- ioBroker-Anmeldung auf dem Handy des Nutzers bestätigt (01.01.2027); auf dem zweiten Handy ist Wendepunkt noch nicht installiert.
 - Erster Gerätetest (Messung, Timer-Alarme im Hintergrund, Sync mit zweitem Handy).
+
+## Sammelliste fürs nächste Update (wird gebündelt umgesetzt)
+
+- ioBroker-Anmeldung, Rückmeldung nach „Speichern & verbinden“ (Nutzer 01.01.2027): Das Passwortfeld wird geleert, der Cursor blinkt weiter, und „Verbunden“ steht nur klein daneben – das wirkt wie ein Fehlschlag. Künftig Tastatur schließen und Fokus entfernen, im Feld sichtbar machen, dass ein Passwort gespeichert ist, und Erfolg oder Fehler deutlich anzeigen.
+- ioBroker-Passwort: Auge zum Anzeigen des eingegebenen Passworts (Nutzer 01.01.2027).
