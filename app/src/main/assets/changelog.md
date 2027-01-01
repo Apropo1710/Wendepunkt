@@ -1,5 +1,8 @@
 # Wendepunkt – Änderungen
 
+## 1.0.5
+- Behoben: Nach einem Verbindungsabriss (z. B. Wechsel zwischen WLAN und mobilen Daten) konnte sich die App doppelt mit ioBroker verbinden. Das kostete unnötig Akku und belastete ioBroker.
+
 ## 1.0.4
 - ioBroker-Sync: Felder für Benutzer und Passwort, damit der WebSocket-Adapter (ws.0) mit einem Passwort geschützt werden kann. Die Zugangsdaten liegen verschlüsselt auf diesem Handy.
 - Ein falsches Passwort wird nicht ständig wiederholt, damit ioBroker den Benutzer nicht sperrt.
