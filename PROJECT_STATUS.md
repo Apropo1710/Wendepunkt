@@ -52,3 +52,4 @@ Die verbindlichen aktuellen Build-, Signatur-, Artefakt- und Release-Daten stehe
 
 - ioBroker-Anmeldung, Rückmeldung nach „Speichern & verbinden“ (Nutzer 01.01.2027): Das Passwortfeld wird geleert, der Cursor blinkt weiter, und „Verbunden“ steht nur klein daneben – das wirkt wie ein Fehlschlag. Künftig Tastatur schließen und Fokus entfernen, im Feld sichtbar machen, dass ein Passwort gespeichert ist, und Erfolg oder Fehler deutlich anzeigen.
 - ioBroker-Passwort: Auge zum Anzeigen des eingegebenen Passworts (Nutzer 01.01.2027).
+- Hinweis auf der Startseite, wenn ioBroker eine Anmeldung verlangt oder Benutzer/Passwort ablehnt: kurz sagen, dass nicht abgeglichen wird, und per Antippen zur Eingabe führen (Nutzer 01.01.2027; HomePilot und KlimaPilot fragen bereits per Fenster nach). Nur bei abgelehnter Anmeldung, nicht bei fehlendem Heimnetz oder ausgeschaltetem Abgleich.
