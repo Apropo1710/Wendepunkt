@@ -49,6 +49,9 @@ fun SettingsScreen(app: AppState) {
     val ctx = LocalContext.current
     var syncOn by remember { mutableStateOf(Sync.enabled(ctx)) }
     var url by remember { mutableStateOf(Sync.url(ctx)) }
+    var ioUser by remember { mutableStateOf(IoBrokerLogin.username) }
+    var ioPassword by remember { mutableStateOf("") }
+    var loginError by remember { mutableStateOf("") }
     var confirmReset by remember { mutableStateOf(false) }
     var startTemp by remember { mutableStateOf(app.catalog.startTemp.toString()) }
     var limit by remember { mutableStateOf(app.catalog.thickLimit.toString()) }
@@ -77,11 +80,24 @@ fun SettingsScreen(app: AppState) {
                     Text("Lebensmittel, Zeiten und der laufende Timer werden über den ioBroker-WebSocket-Adapter (ws.0) geteilt, Datenpunkte unter ${Sync.ROOT}.",
                         fontSize = 12.sp, color = Mute)
                     Field("ioBroker-Adresse (z. B. 192.168.178.54:8084)", url) { url = it }
+                    Field("ioBroker-Benutzer (leer = ohne Anmeldung)", ioUser) { ioUser = it }
+                    Field(if (IoBrokerLogin.username.isBlank()) "ioBroker-Passwort" else "ioBroker-Passwort (leer = unverändert)", ioPassword, password = true) { ioPassword = it }
+                    if (loginError.isNotEmpty()) Text(loginError, fontSize = 12.sp, color = Ember)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(Sync.status, fontSize = 12.sp, color = if (Sync.connected) Gold else Mute, modifier = Modifier.weight(1f))
                         SmallBtn("Speichern & verbinden", primary = true) {
                             val n = Sync.normalize(url); url = n
                             Store.putString(ctx, "iobroker_url", n)
+                            // Leeres Passwort bei unverändertem Benutzer heißt: gespeicherte Anmeldung behalten.
+                            val keep = ioPassword.isEmpty() && ioUser.trim() == IoBrokerLogin.username
+                            loginError = when {
+                                keep -> ""
+                                ioUser.isNotBlank() && ioPassword.isEmpty() -> "Bitte auch das ioBroker-Passwort eingeben."
+                                ioUser.isBlank() && ioPassword.isNotEmpty() -> "Bitte auch den ioBroker-Benutzer eingeben."
+                                !IoBrokerLogin.save(ioUser, ioPassword) -> "Die Zugangsdaten konnten nicht sicher gespeichert werden."
+                                else -> { ioPassword = ""; "" }
+                            }
+                            IoBrokerLogin.retryNow()
                             syncOn = true; Store.putBool(ctx, "sync_on", true); app.startSync()
                         }
                     }

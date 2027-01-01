@@ -36,6 +36,7 @@ Die verbindlichen aktuellen Build-, Signatur-, Artefakt- und Release-Daten stehe
 - `Defaults.kt`: mitgelieferte Lebensmittel (Werkseinstellungen).
 - `Timer.kt`: Timer-Zustand, Alarme (AlarmManager + Benachrichtigung).
 - `Sync.kt` + `IoBrokerSocket.kt` (aus HomePilot): Abgleich über ioBroker `ws.0`; neuerer `updatedAt` gewinnt.
+- `IoBrokerLogin.kt` (seit 1.0.4): optionale Anmeldung an `ws.0` mit Benutzer/Passwort, verschlüsselt per Android-Keystore. Nach einer Ablehnung nächster Versuch erst nach 10, dann alle 65 Minuten oder bei „Speichern & verbinden“ (ioBroker sperrt den Benutzer nach 5 Fehlversuchen für alle Geräte).
 - UI: `Home.kt`, `Screens.kt` (Timer, Messen, Kalibrieren), `Settings.kt`, `Editor.kt`, `Ui.kt`.
 
 ## Build und Veröffentlichung
@@ -44,4 +45,5 @@ Die verbindlichen aktuellen Build-, Signatur-, Artefakt- und Release-Daten stehe
 
 ## Nächste Schritte
 
+- Gerätetest der ioBroker-Anmeldung mit eingeschalteter Authentifizierung in `ws.0` (1.0.4).
 - Erster Gerätetest (Messung, Timer-Alarme im Hintergrund, Sync mit zweitem Handy).
